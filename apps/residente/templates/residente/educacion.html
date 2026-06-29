@@ -1,0 +1,75 @@
+{% extends "residente/base.html" %}
+{% load static %}
+
+{% block titulo %}Recicla Comuna 4 — Educación Ambiental{% endblock %}
+
+{% block cabeza_extra %}
+<link rel="stylesheet" href="{% static 'residente/css/estilos_residentes.css' %}">
+<link rel="stylesheet" href="{% static 'residente/css/educacion.css' %}">
+<script>
+document.addEventListener('DOMContentLoaded', cargarTema);
+function cargarTema() {
+  fetch('/api/educacion/').then(r => r.json()).then(data => {
+    if (data.error) {
+      document.getElementById('tituloTema').textContent = 'Sin tema activo';
+      return;
+    }
+    document.getElementById('tituloTema').textContent = data.titulo;
+    document.getElementById('contenidoTema').innerHTML = data.contenido;
+    let html = '';
+    if (data.preguntas && data.preguntas.length > 0) {
+      data.preguntas.forEach((p, i) => {
+        html += '<div class="pregunta"><p>' + (i+1) + '. ' + p.pregunta + '</p>';
+        p.opciones.forEach((op, j) => {
+          html += '<label><input type="radio" name="p' + i + '" value="' + j + '"> ' + op + '</label><br>';
+        });
+        html += '</div>';
+      });
+    }
+    document.getElementById('preguntasContainer').innerHTML = html;
+  });
+}
+function enviarEvaluacion() {
+  console.log('enviarEvaluacion clicked');
+  const respuestas = {};
+  document.querySelectorAll('input[type=radio]:checked').forEach(el => respuestas[el.name] = parseInt(el.value));
+  console.log('respuestas:', respuestas);
+  const puntos = Object.keys(respuestas).length * 20;
+  fetch('/api/evaluacion/guardar/', {
+    method: 'POST', 
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({respuestas: respuestas})
+  }).then(r => r.json()).then(d => {
+    console.log('response:', d);
+    document.getElementById('resultadoMensaje').innerHTML = '<p class="success">' + d.retroalimentacion + ' (Puntos: ' + d.puntos + ')</p>';
+  }).catch(err => console.error('Error fetch:', err));
+}
+</script>
+{% endblock %}
+
+{% block cuerpo %}
+{% include 'residente/header.html' %}
+
+<main class="page-container" id="mainContent">
+    <h1 id="tituloTema">Cargando tema...</h1>
+    <div id="contenidoTema" class="edu-content"></div>
+    
+    <form id="evaluacionForm" style="margin-top: 30px;">
+        <div id="preguntasContainer"></div>
+        <button type="button" onclick="enviarEvaluacion()" class="btn-evaluar">Enviar evaluación</button>
+    </form>
+    <div id="resultadoMensaje"></div>
+
+<style>
+#contenidoTema h2 { color: var(--primary); margin: 25px 0 15px; font-size: 1.4rem; border-bottom: 2px solid var(--secondary); padding-bottom: 8px; }
+#contenidoTema h3 { color: var(--secondary); margin: 20px 0 10px; font-size: 1.2rem; }
+#contenidoTema p { margin: 15px 0; line-height: 1.8; text-align: justify; }
+#contenidoTema ul, #contenidoTema ol { margin: 20px 0; padding-left: 40px; }
+#contenidoTema li { margin: 10px 0; color: #444; }
+#contenidoTema img { max-width: 100%; border-radius: 12px; margin: 20px 0; box-shadow: 0 8px 20px rgba(0,0,0,0.15); display: block; }
+.success { color: #28a745; font-weight: bold; margin-top: 20px; }
+</style>
+</main>
+
+{% include 'residente/footer.html' %}
+{% endblock %}

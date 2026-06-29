@@ -1,0 +1,84 @@
+{% load static %}
+
+<!-- Botón flotante para abrir y cerrar el chat -->
+<button id="chatbot-toggle-btn" class="chatbot-toggle-btn" aria-label="Abrir chat de ayuda">
+    <!-- Icono de robot de FontAwesome, se ajusta al tema -->
+    <i class="fas fa-robot"></i>
+    <span class="chatbot-badge-notification" id="chatbot-badge">1</span>
+</button>
+
+<!-- Ventana de chat del chatbot (oculta por defecto mediante CSS) -->
+<div id="chatbot-window" class="chatbot-window">
+    <!-- Encabezado del chat -->
+    <div class="chatbot-header">
+        <div class="chatbot-header-info">
+            <div class="chatbot-avatar">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <div>
+                <h3>ReciclaBot 🌱</h3>
+                <p>Asistente Virtual</p>
+            </div>
+        </div>
+        <button id="chatbot-close-btn" class="chatbot-close-btn" aria-label="Cerrar chat">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Cuerpo del chat donde se listarán las burbujas de conversación -->
+    <div id="chatbot-messages" class="chatbot-messages">
+        <!-- Mensaje de bienvenida inicial -->
+        <div class="chatbot-message bot">
+            <div class="chatbot-message-content">
+                ¡Hola! Soy <strong>ReciclaBot</strong>. 😊 Estoy aquí para ayudarte a resolver dudas sobre reciclaje comunitario, las jornadas de ReciclaC4, el foro y tu cuenta.
+                <br><br>
+                ¿En qué puedo colaborarte hoy?
+            </div>
+        </div>
+    </div>
+
+    <!-- Indicador visual de que el bot está escribiendo -->
+    <div id="chatbot-typing" class="chatbot-typing chatbot-hidden">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+
+    <!-- Menú de sugerencias/preguntas rápidas categorizadas -->
+    <div class="chatbot-suggestions-container">
+        <p class="suggestions-title"><i class="fas fa-lightbulb"></i> Sugerencias de preguntas:</p>
+        <div class="chatbot-suggestions">
+            <!-- Categoría: Jornadas -->
+            <button class="chatbot-chip" data-question="¿Cuándo hay jornadas de reciclaje programadas?">
+                📅 Jornadas
+            </button>
+            <!-- Categoría: Foro -->
+            <button class="chatbot-chip" data-question="¿Cómo puedo crear publicaciones en el foro?">
+                💬 Publicar en foro
+            </button>
+            <!-- Categoría: Educación ambiental -->
+            <button class="chatbot-chip" data-question="¿Cómo separar los residuos correctamente?">
+                ♻️ Separar residuos
+            </button>
+            <!-- Categoría: Cuenta de usuario -->
+            <button class="chatbot-chip" data-question="¿Qué beneficios tiene crear una cuenta y cómo ver mis puntos?">
+                👤 Cuenta y Puntos
+            </button>
+            <!-- Categoría: Ayuda general -->
+            <button class="chatbot-chip" data-question="¿Qué es ReciclaC4 y cómo funciona la plataforma?">
+                ❓ Qué es ReciclaC4
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie del chat con el campo de texto y botón de envío -->
+    <div class="chatbot-footer">
+        <input type="text" id="chatbot-input" placeholder="Escribe tu pregunta aquí..." autocomplete="off">
+        <button id="chatbot-send-btn" class="chatbot-send-btn" aria-label="Enviar mensaje">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Scripts estáticos del chatbot. Se cargan al final para no ralentizar la página -->
+<script src="{% static 'js/chatbot.js' %}" defer></script>
